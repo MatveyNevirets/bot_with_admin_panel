@@ -1,0 +1,32 @@
+# Systemd-сервис для запуска бота и админ-панели в одном процессе на слабом VPS (512 МБ RAM).
+# Скопируйте в /etc/systemd/system/dental-bot.service, проверьте пути и выполните:
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now dental-bot
+
+[Unit]
+Description=Dental Clinic Telegram Bot & Admin Panel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/dental-bot
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning --max-old-space-size=192 /opt/dental-bot/src/index.js
+Restart=always
+RestartSec=3
+
+# Защита файловой системы
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/dental-bot/data
+
+# Логи в journalctl
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=dental-bot
+
+[Install]
+WantedBy=multi-user.target

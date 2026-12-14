@@ -1,0 +1,10 @@
+# Caddyfile — самый простой HTTPS (автоматический Let's Encrypt, ест ~15-20 МБ RAM).
+# Замените clinic.example.ru на ваш домен и скопируйте в /etc/caddy/Caddyfile
+
+clinic.example.ru {
+    encode gzip
+    reverse_proxy 127.0.0.1:3000 {
+        # Важно для мгновенных SSE-уведомлений в админке
+        flush_interval -1
+    }
+}
